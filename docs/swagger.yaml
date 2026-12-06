@@ -1,0 +1,532 @@
+basePath: /
+definitions:
+  httpmodel.ErrorResponse:
+    properties:
+      message:
+        example: error message
+        type: string
+    type: object
+  httpmodel.InstrumentRequest:
+    properties:
+      category:
+        type: string
+      cost:
+        type: number
+      name:
+        type: string
+      stock:
+        type: integer
+    type: object
+  httpmodel.InstrumentResponse:
+    properties:
+      category:
+        example: gitar
+        type: string
+      cost:
+        example: 250000
+        type: number
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Fender Stratocaster
+        type: string
+      stock:
+        example: 3
+        type: integer
+    type: object
+  httpmodel.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  httpmodel.LoginResponse:
+    properties:
+      message:
+        example: login success
+        type: string
+      token:
+        type: string
+    type: object
+  httpmodel.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  httpmodel.RegisterResponse:
+    properties:
+      message:
+        example: register success
+        type: string
+      user:
+        $ref: '#/definitions/httpmodel.UserResponse'
+    type: object
+  httpmodel.RentalRequest:
+    properties:
+      instrument_id:
+        type: integer
+      quantity:
+        type: integer
+      rental_days:
+        type: integer
+    type: object
+  httpmodel.RentalResponse:
+    properties:
+      id:
+        example: 1
+        type: integer
+      instrument_id:
+        example: 1
+        type: integer
+      quantity:
+        example: 1
+        type: integer
+      rental_at:
+        type: string
+      rental_days:
+        example: 3
+        type: integer
+      return_at:
+        type: string
+      status:
+        example: booked
+        type: string
+      total_cost:
+        example: 250000
+        type: number
+    type: object
+  httpmodel.SuccessResponse:
+    properties:
+      message:
+        example: success
+        type: string
+    type: object
+  httpmodel.TopupRequest:
+    properties:
+      amount:
+        example: 100000
+        type: number
+    type: object
+  httpmodel.TopupResponse:
+    properties:
+      amount:
+        example: 100000
+        type: number
+      external_id:
+        example: TOPUP-1-1733190000
+        type: string
+      message:
+        example: topup created
+        type: string
+      payment_url:
+        type: string
+      status:
+        example: pending
+        type: string
+      topup_id:
+        example: 1
+        type: integer
+    type: object
+  httpmodel.UserResponse:
+    properties:
+      deposit_amount:
+        example: 0
+        type: number
+      email:
+        example: azmi@example.com
+        type: string
+      id:
+        example: 1
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: REST API untuk penyewaan alat musik dengan saldo deposit dan Xendit
+    sandbox.
+  title: Rental Alat Musik API
+  version: "1.0"
+paths:
+  /booking-report:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/httpmodel.RentalResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Lihat riwayat booking / rental user
+      tags:
+      - Rentals
+  /instruments:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/httpmodel.InstrumentResponse'
+            type: array
+      summary: Lihat semua alat musik
+      tags:
+      - Instruments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Instrument Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.InstrumentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpmodel.InstrumentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Tambah alat musik baru
+      tags:
+      - Instruments
+  /instruments/{id}:
+    delete:
+      parameters:
+      - description: Instrument ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Hapus alat musik
+      tags:
+      - Instruments
+    get:
+      parameters:
+      - description: Instrument ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.InstrumentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      summary: Lihat detail alat musik
+      tags:
+      - Instruments
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Instrument ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Instrument Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.InstrumentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.InstrumentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update data alat musik
+      tags:
+      - Instruments
+  /login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      summary: Login user
+      tags:
+      - Users
+  /profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.UserResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Lihat profil & saldo deposit user
+      tags:
+      - Users
+  /register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Register Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpmodel.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      summary: Register user baru
+      tags:
+      - Users
+  /rent-products:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rental Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.RentalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpmodel.RentalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Sewa alat musik
+      tags:
+      - Rentals
+  /rentals/{id}/return:
+    post:
+      parameters:
+      - description: Rental ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.RentalResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Kembalikan alat musik yang disewa
+      tags:
+      - Rentals
+  /top-up:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Topup Payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/httpmodel.TopupRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpmodel.TopupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Buat tagihan top-up saldo via Xendit
+      tags:
+      - Topups
+  /top-up/{external_id}:
+    get:
+      parameters:
+      - description: External ID
+        in: path
+        name: external_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpmodel.TopupResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpmodel.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Cek status top-up Xendit dan tambah saldo jika PAID
+      tags:
+      - Topups
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
