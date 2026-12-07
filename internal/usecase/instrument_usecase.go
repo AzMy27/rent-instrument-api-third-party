@@ -30,7 +30,9 @@ func (u *instrumentUsecase)Create(ctx context.Context, req httpmodel.InstrumentR
 		Name: name,
 		Category: category,
 		Stock: req.Stock,
+		DamagedStock: 0,
 		Cost: req.Cost,
+		Condition: "good",
 	}
 
 	if err := u.repo.Create(ctx, instrument); err != nil {

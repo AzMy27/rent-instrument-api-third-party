@@ -27,7 +27,6 @@ func NewPaymentHandler(usecase domain.PaymentUsecase) *PaymentHandler {
 // @Failure 401 {object} httpmodel.ErrorResponse
 // @Failure 403 {object} httpmodel.ErrorResponse
 // @Failure 404 {object} httpmodel.ErrorResponse
-// @Failure 409 {object} httpmodel.ErrorResponse
 // @Router /payments/{external_id} [get]
 func (h *PaymentHandler) CheckStatus(c echo.Context) error {
 	userID, ok := c.Get("user_id").(uint)
